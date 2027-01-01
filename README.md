@@ -1,86 +1,66 @@
 # SOC Home Lab
 
-A personal Security Operations Center (SOC) home lab built for hands-on learning and practice. This is a lab environment only — it is not a production SOC, and nothing here represents client or employer work.
+A home lab for practising detection, alert triage, case management and threat intelligence. It runs on Ubuntu VMs connected through Tailscale, with a Windows endpoint being monitored.
 
-## Purpose
+## Architecture
 
-To practice, in an isolated virtual environment:
+```mermaid
+flowchart LR
+    CAL[Caldera<br/>attack simulation] -->|simulated attacks| WIN[Windows endpoint<br/>Wazuh agent]
+    WIN -->|1514 / 1515| WAZ[Wazuh<br/>SIEM / XDR]
+    WAZ -.->|alerts| HIVE[TheHive 5<br/>case management]
+    HIVE <-.->|analysis| CTX[Cortex<br/>analyzers]
+    HIVE <-.->|IOCs| MISP[MISP<br/>threat intel]
+    CTX -->|stores data| ES[(Elasticsearch<br/>+ Kibana)]
+```
 
-- Log collection, detection, and alert triage
-- Case management and investigation workflows
-- Threat-intelligence handling and enrichment
-- Controlled adversary emulation against a lab endpoint
-- Network labbing and secure remote access to the lab
+Dashed lines are integrations to verify before marking them as working.
 
-## Lab VMs and tools
+## Components
 
-| Component | Role in the lab |
-| --- | --- |
-| Wazuh | SIEM / XDR — log collection, detection rules, and alerting |
-| Elastic / Kibana | Log storage, search, and dashboards |
-| TheHive | Case management for investigations |
-| Cortex | Observable analysis and enrichment for TheHive |
-| MISP | Threat-intelligence sharing and indicator management |
-| Caldera | Controlled adversary emulation for detection testing |
-| Tailscale VPN | Private remote access to lab machines |
-| GNS3 | Network emulation for lab topologies |
-| Windows 10 endpoint | Lab endpoint VM used as the monitored / target host |
+| Tool | Role | Default port |
+|---|---|---|
+| Wazuh | Endpoint monitoring and alerting | 443, 1514, 1515 |
+| TheHive 5 | Incident case management | 9000 |
+| Cortex | Observable analysis | 9001 |
+| MISP | Threat intelligence sharing | 443 |
+| Elasticsearch / Kibana | Storage, search and dashboards | 9200 / 5601 |
+| Caldera | Adversary emulation | 8888 |
 
-## How the pieces fit together
+## Setup order
 
-1. The Windows 10 endpoint generates activity in the lab (including controlled tests run with Caldera).
-2. Wazuh and Elastic/Kibana collect and surface logs and alerts from the lab.
-3. Alerts worth investigating are tracked as cases in TheHive.
-4. Cortex enriches observables from those cases, and MISP provides threat-intelligence context.
-5. GNS3 provides the emulated network, and Tailscale provides private access to the lab.
-
-## Scope and honesty notes
-
-- Lab only: all activity is confined to my own virtual machines.
-- Adversary emulation (Caldera) is run only against my own lab endpoint, for detection practice.
-- This repository documents the lab setup and what I am learning; it does not claim production SOC experience.
-
-## Status
-
-Work in progress — documentation will be expanded as the lab evolves (setup notes, detection examples, and investigation write-ups from lab exercises).
-
+1. Create the Ubuntu VMs and join each one to the same Tailscale network.
+2. Install Elasticsearch and Kibana.
+3. Install Wazuh, then add the Windows agent using the Wazuh VM's Tailscale IP.
+4. Install Cortex, create an organization, a user and an API key.
+5. Install TheHive 5 and connect it to Cortex.
+6. Install MISP and connect it to TheHive.
+7. Install Caldera and run a test operation against the endpoint.
 
 ## Screenshots
 
-Redacted screenshots from the lab environment.
+### Wazuh dashboard
+![Wazuh dashboard](images/wazuh.png)
 
-### MISP
+### TheHive cases
+![TheHive](images/thehive.png)
 
-![MISP](screenshots/Screenshot_2027-01-01_200002.jpg)
+### Cortex analyzers
+![Cortex](images/cortex.png)
 
-*MISP — threat-intelligence sharing and indicator management.*
+### MISP events
+![MISP](images/misp.png)
 
-### Cortex
+## Troubleshooting notes
 
-![Cortex](screenshots/Screenshot_2027-01-01_205446.jpg)
+| Problem | Fix |
+|---|---|
+| Agent error `(1208) Unable to connect to enrollment service` | Check the manager address in `ossec.conf`. It must be the Wazuh VM's IP, not the endpoint's own. |
+| Wazuh version mismatch | Keep agents no newer than the manager. |
+| Package repository failures | Check the repository URL and signing key. |
+| Cortex analyzer permission errors | Check file ownership and permissions for the Cortex user. |
+| TheHive data not persisting | Check the database and storage configuration. |
 
-*Cortex — observable analysis and enrichment for TheHive.*
+## Security note
 
-### TheHive
-
-![TheHive](screenshots/Screenshot_2027-01-01_211534.jpg)
-
-*TheHive — case management for investigations.*
-
-### Wazuh
-
-![Wazuh](screenshots/Screenshot_2027-01-01_222331.jpg)
-
-*Wazuh — SIEM / XDR log collection, detection rules, and alerting.*
-
-### Wazuh SCA
-
-![Wazuh SCA](screenshots/Screenshot_2027-01-01_225151.jpg)
-
-*Wazuh SCA — Security Configuration Assessment in Wazuh.*
-
-### Elastic
-
-![Elastic](screenshots/Screenshot_2027-01-02_022743.jpg)
-
-*Elastic — log storage, search, and dashboards (Elastic / Kibana).*
+No passwords, API keys, IP addresses or configuration secrets are stored in this repository.
