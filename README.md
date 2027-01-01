@@ -43,3 +43,44 @@ To practice, in an isolated virtual environment:
 ## Status
 
 Work in progress — documentation will be expanded as the lab evolves (setup notes, detection examples, and investigation write-ups from lab exercises).
+
+
+## Screenshots
+
+Redacted screenshots from the lab environment.
+
+### MISP
+
+![MISP](screenshots/Screenshot_2027-01-01_200002.jpg)
+
+*MISP — threat-intelligence sharing and indicator management.*
+
+### Cortex
+
+![Cortex](screenshots/Screenshot_2027-01-01_205446.jpg)
+
+*Cortex — observable analysis and enrichment for TheHive.*
+
+### TheHive
+
+![TheHive](screenshots/Screenshot_2027-01-01_211534.jpg)
+
+*TheHive — case management for investigations.*
+
+### Wazuh
+
+![Wazuh](screenshots/Screenshot_2027-01-01_222331.jpg)
+
+*Wazuh — SIEM / XDR log collection, detection rules, and alerting.*
+
+### Wazuh SCA
+
+![Wazuh SCA](screenshots/Screenshot_2027-01-01_225151.jpg)
+
+*Wazuh SCA — Security Configuration Assessment in Wazuh.*
+
+### Elastic
+
+![Elastic](screenshots/Screenshot_2027-01-02_022743.jpg)
+
+*Elastic — log storage, search, and dashboards (Elastic / Kibana).*
